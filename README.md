@@ -32,10 +32,12 @@ Bot theo dõi trang [Thông báo chung](https://sdh.uit.edu.vn/thong-bao-chung) 
 ### Bước 2: Lấy Chat ID
 
 **Cách 1: Dùng bot @userinfobot** (cho chat cá nhân)
+
 1. Tìm [@userinfobot](https://t.me/userinfobot)
 2. Gõ `/start` — nó gửi lại ID của bạn
 
 **Cách 2: Tạo group và lấy ID** (khuyên dùng)
+
 1. Tạo **group mới** trên Telegram
 2. Thêm bot bạn vừa tạo vào group với quyền Admin
 3. Gửi 1 tin nhắn bất kỳ trong group (VD: "test")
@@ -51,11 +53,13 @@ Bot theo dõi trang [Thông báo chung](https://sdh.uit.edu.vn/thong-bao-chung) 
 ### Bước 3: Cài đặt Go
 
 **macOS (Homebrew):**
+
 ```bash
 brew install go
 ```
 
 **Ubuntu/Debian:**
+
 ```bash
 sudo apt install golang-go
 ```
@@ -63,6 +67,7 @@ sudo apt install golang-go
 **Windows:** Tải installer từ [go.dev/dl](https://go.dev/dl/)
 
 Kiểm tra:
+
 ```bash
 go version
 # go version go1.21.x ...
@@ -72,7 +77,7 @@ go version
 
 ```bash
 # Clone hoặc cd vào thư mục project
-cd auto-uit
+cd auto-get-mails
 
 # Tải dependencies
 go mod tidy
@@ -87,12 +92,12 @@ Sau bước này sẽ có file `uit-bot` trong thư mục hiện tại.
 
 ```bash
 # Chạy trực tiếp (dùng source)
-TELEGRAM_BOT_TOKEN=8676555434:AAHYMxTY5_dQipO75wg4QzEjiaJj2weFGcI \
+TELEGRAM_BOT_TOKEN=xxxx:yyyy \
 TELEGRAM_CHAT_ID=-1003986448291 \
 go run ./cmd/bot/
 
 # Hoặc chạy binary đã build
-TELEGRAM_BOT_TOKEN=8676555434:AAHYMxTY5_dQipO75wg4QzEjiaJj2weFGcI \
+TELEGRAM_BOT_TOKEN=xxxx:yyyy \
 TELEGRAM_CHAT_ID=-1003986448291 \
 ./uit-bot
 ```
@@ -104,6 +109,7 @@ Lần chạy đầu tiên, bot sẽ gửi **tất cả thông báo hiện tại*
 Bot có thể đọc email chưa đọc từ **Inbox** và **Spam** của Gmail, gửi kèm tiêu đề + người gửi + nội dung vào Telegram.
 
 **Cách hoạt động:**
+
 - Mỗi chu kỳ (mặc định 5 phút), bot kết nối Gmail qua IMAP
 - Tìm tất cả email **chưa đọc** trong Inbox và Spam
 - Gửi vào Telegram group, email từ Spam có prefix `💰 [SPAM]`
@@ -119,8 +125,8 @@ Bot có thể đọc email chưa đọc từ **Inbox** và **Spam** của Gmail,
 4. Google tạo mật khẩu **16 ký tự** (VD: `abcd efgh ijkl mnop`) — copy lại
 5. Thêm vào `.env`:
    ```bash
-   GMAIL_USER=emailcua ban@gmail.com
-   GMAIL_APP_PASSWORD=abcd efgh ijkl mnop
+   GMAIL_USER=email@gmail.com
+   GMAIL_APP_PASSWORD=xxxx
    ```
 
 > **Lưu ý:** Sau khi gửi vào Telegram, email sẽ được **đánh dấu đã đọc** trên Gmail để tránh gửi lại ở chu kỳ sau.
@@ -150,8 +156,8 @@ After=network.target
 [Service]
 Type=simple
 User=ubuntu
-WorkingDirectory=/home/ubuntu/auto-uit
-ExecStart=/home/ubuntu/auto-uit/uit-bot
+WorkingDirectory=/home/ubuntu/auto-get-mails
+ExecStart=/home/ubuntu/auto-get-mails/uit-bot
 Environment="TELEGRAM_BOT_TOKEN=your_token_here"
 Environment="TELEGRAM_CHAT_ID=your_chat_id_here"
 Environment="POLL_INTERVAL=5m"
@@ -172,14 +178,14 @@ sudo systemctl status uit-bot
 
 ## Cấu hình (Biến môi trường)
 
-| Biến | Bắt buộc | Mặc định | Mô tả |
-|------|----------|----------|-------|
-| `TELEGRAM_BOT_TOKEN` | ✅ | — | Token bot từ BotFather |
-| `TELEGRAM_CHAT_ID` | ✅ | — | ID group/cá nhân để gửi tin |
-| `POLL_INTERVAL` | ❌ | `5m` | Thời gian giữa các lần kiểm tra (VD: `10m`, `30s`, `1h`) |
-| `STORE_PATH` | ❌ | `data/seen.json` | Nơi lưu danh sách ID đã gửi |
-| `GMAIL_USER` | ❌ | — | Địa chỉ Gmail (để bật tính năng đọc email) |
-| `GMAIL_APP_PASSWORD` | ❌ | — | Mật khẩu ứng dụng Gmail (App Password) |
+| Biến                 | Bắt buộc | Mặc định         | Mô tả                                                    |
+| -------------------- | -------- | ---------------- | -------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN` | ✅       | —                | Token bot từ BotFather                                   |
+| `TELEGRAM_CHAT_ID`   | ✅       | —                | ID group/cá nhân để gửi tin                              |
+| `POLL_INTERVAL`      | ❌       | `5m`             | Thời gian giữa các lần kiểm tra (VD: `10m`, `30s`, `1h`) |
+| `STORE_PATH`         | ❌       | `data/seen.json` | Nơi lưu danh sách ID đã gửi                              |
+| `GMAIL_USER`         | ❌       | —                | Địa chỉ Gmail (để bật tính năng đọc email)               |
+| `GMAIL_APP_PASSWORD` | ❌       | —                | Mật khẩu ứng dụng Gmail (App Password)                   |
 
 Hoặc dùng file `.env`:
 
@@ -192,7 +198,7 @@ source .env && ./uit-bot
 ## Cấu trúc project
 
 ```
-auto-uit/
+auto-get-mails/
 ├── cmd/bot/main.go           # Entry point, vòng lặp chính
 ├── internal/
 │   ├── scraper/scraper.go    # Fetch & parse HTML
@@ -210,15 +216,18 @@ auto-uit/
 ## Xử lý sự cố
 
 **Bot không gửi tin nhắn:**
+
 - Kiểm tra token đúng chưa — thử: `curl -s "https://api.telegram.org/botTOKEN/getMe"`
 - Kiểm tra bot đã được thêm vào group chưa
 - Kiểm tra chat ID đúng chưa (nhất là dấu `-` ở trước ID group)
 
 **Không fetch được trang:**
+
 - Kiểm tra kết nối internet: `curl -s https://sdh.uit.edu.vn/thong-bao-chung | head -5`
 - Trang có thể thay đổi cấu trúc HTML — cần cập nhật `internal/scraper/scraper.go`
 
 **Email không gửi được:**
+
 - Kiểm tra `GMAIL_USER` và `GMAIL_APP_PASSWORD` trong `.env`
 - App Password có chứa khoảng trắng thì giữ nguyên (VD: `abcd efgh ijkl mnop`)
 - Đảm bảo tài khoản đã bật 2FA tại https://myaccount.google.com/security

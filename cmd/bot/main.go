@@ -10,10 +10,10 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/ruby/auto-uit/internal/email"
-	"github.com/ruby/auto-uit/internal/notifier"
-	"github.com/ruby/auto-uit/internal/scraper"
-	"github.com/ruby/auto-uit/internal/store"
+	"github.com/ruby/auto-get-mails/internal/email"
+	"github.com/ruby/auto-get-mails/internal/notifier"
+	"github.com/ruby/auto-get-mails/internal/scraper"
+	"github.com/ruby/auto-get-mails/internal/store"
 )
 
 func main() {

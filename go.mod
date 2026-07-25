@@ -1,4 +1,4 @@
-module github.com/ruby/auto-uit
+module github.com/ruby/auto-get-mails
 
 go 1.21
 
