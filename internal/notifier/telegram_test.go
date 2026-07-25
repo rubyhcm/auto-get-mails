@@ -27,7 +27,7 @@ func TestFormatEmail(t *testing.T) {
 	date := "01/01/2026 10:00"
 	body := "Body content <script>"
 
-	msg := FormatEmail(from, subject, date, body)
+	msg := FormatEmail(from, subject, date, body, "test-msg-id")
 
 	if !strings.Contains(msg, "Sender &lt;sender@example.com&gt;") {
 		t.Errorf("From was not escaped properly. Msg: %s", msg)
@@ -37,5 +37,8 @@ func TestFormatEmail(t *testing.T) {
 	}
 	if !strings.Contains(msg, "Body content &lt;script&gt;") {
 		t.Errorf("Body was not escaped properly. Msg: %s", msg)
+	}
+	if !strings.Contains(msg, "rfc822msgid%3Atest-msg-id") {
+		t.Errorf("MessageID link was not generated properly. Msg: %s", msg)
 	}
 }

@@ -112,7 +112,7 @@ Bot có thể đọc email chưa đọc từ **Inbox** và **Spam** của Gmail,
 
 - Mỗi chu kỳ (mặc định 5 phút), bot kết nối Gmail qua IMAP
 - Tìm tất cả email **chưa đọc** trong Inbox và Spam
-- Gửi vào Telegram group, email từ Spam có prefix `💰 [SPAM]`
+- Gửi vào Telegram group (email từ Spam có prefix `💰 [SPAM]`) kèm theo **link để mở trực tiếp email đó trong ứng dụng/trình duyệt Gmail**.
 - Sau khi gửi, email được **đánh dấu đã đọc** để không gửi lại
 
 **Yêu cầu:** Tài khoản Gmail phải bật **xác thực 2 bước (2FA)**.
