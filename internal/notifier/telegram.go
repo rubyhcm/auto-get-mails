@@ -7,6 +7,7 @@ import (
 	"html"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 )
@@ -80,7 +81,7 @@ func FormatAnnouncement(title, url, date, summary string) string {
 	return b.String()
 }
 
-func FormatEmail(from, subject, date, body string) string {
+func FormatEmail(from, subject, date, body, messageID string) string {
 	var b strings.Builder
 	b.WriteString(fmt.Sprintf("<b>✉️ %s</b>\n", html.EscapeString(subject)))
 	b.WriteString(fmt.Sprintf("👤 %s\n", html.EscapeString(from)))
@@ -92,6 +93,13 @@ func FormatEmail(from, subject, date, body string) string {
 	}
 	if body != "" {
 		b.WriteString(fmt.Sprintf("\n%s\n", html.EscapeString(body)))
+	}
+
+	if messageID != "" {
+		link := fmt.Sprintf("https://mail.google.com/mail/u/0/#search/rfc822msgid%%3A%s", url.QueryEscape(messageID))
+		b.WriteString(fmt.Sprintf("\n🔗 <a href=\"%s\">Mở trong Gmail</a>", link))
+	} else {
+		b.WriteString("\n🔗 <a href=\"https://mail.google.com/\">Mở Gmail</a>")
 	}
 
 	return b.String()

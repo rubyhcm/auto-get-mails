@@ -132,7 +132,7 @@ func poll(bot *notifier.TelegramNotifier, annStore *store.Store, gmailUser, gmai
 			}
 
 			for _, e := range emails {
-				msg := notifier.FormatEmail(e.From, e.Subject, e.Date.Format("02/01/2006 15:04"), e.Body)
+				msg := notifier.FormatEmail(e.From, e.Subject, e.Date.Format("02/01/2006 15:04"), e.Body, e.MessageID)
 				if err := bot.SendMessage(msg); err != nil {
 					log.Printf("Failed to send email notification: %v", err)
 				}

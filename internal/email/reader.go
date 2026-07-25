@@ -17,8 +17,9 @@ type Email struct {
 	From    string
 	Subject string
 	Date    time.Time
-	Body    string
-	Folder  string
+	Body      string
+	Folder    string
+	MessageID string
 }
 
 func FetchUnread(username, password string) ([]Email, error) {
@@ -103,9 +104,10 @@ func fetchFolder(c *client.Client, folder, subjectPrefix string) ([]Email, error
 	var emails []Email
 	for msg := range messages {
 		e := Email{
-			Subject: subjectPrefix + msg.Envelope.Subject,
-			Date:    msg.InternalDate,
-			Folder:  folder,
+			Subject:   subjectPrefix + msg.Envelope.Subject,
+			Date:      msg.InternalDate,
+			Folder:    folder,
+			MessageID: strings.Trim(msg.Envelope.MessageId, "<>"),
 		}
 
 		if len(msg.Envelope.From) > 0 {
