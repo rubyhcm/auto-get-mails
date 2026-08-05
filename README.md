@@ -133,6 +133,8 @@ Bot có thể đọc email chưa đọc từ **Inbox** và **Spam** của Gmail,
 
 ### Bước 7: Chạy nền (daemon)
 
+#### nohup (đơn giản — Linux/macOS)
+
 ```bash
 # Dùng nohup (đơn giản)
 nohup ./uit-bot > bot.log 2>&1 &
@@ -144,7 +146,28 @@ tail -f bot.log
 pkill uit-bot
 ```
 
-**Dùng systemd (Linux — chạy tự động khi reboot):**
+> **Lưu ý:** nếu `nohup ... &` vẫn bị tắt khi đóng terminal, thêm `disown` (hoá/dừng việc terminal theo dõi tiến trình):
+> ```bash
+> nohup ./uit-bot > bot.log 2>&1 & disown
+> ```
+
+#### tmux (khuyên dùng — chạy nền bền bỉ trên macOS, terminal tắt vẫn chạy)
+
+```bash
+brew install tmux
+tmux new -s bot
+./uit-bot
+# Rời khỏi session mà bot vẫn chạy: Ctrl+B rồi nhấn D
+# Quay lại session: tmux attach -t bot
+# Dừng bot (trong session): Ctrl+C
+# Xem danh sách session: tmux ls
+```
+
+#### systemd (Linux — chạy tự động khi reboot):
+
+> **Hệ điều hành của bạn là Linux hay macOS?** (`launchd` là bản tương đương cho macOS, tự chạy lại khi reboot — xem bên dưới.)
+
+Tạo file `/etc/systemd/system/uit-bot.service`:
 
 Tạo file `/etc/systemd/system/uit-bot.service`:
 
@@ -174,6 +197,46 @@ sudo systemctl daemon-reload
 sudo systemctl enable uit-bot
 sudo systemctl start uit-bot
 sudo systemctl status uit-bot
+```
+
+#### launchd (macOS — tương đương systemd, tự chạy khi reboot)
+
+Tạo file `~/Library/LaunchAgents/com.uit-bot.plist`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.uit-bot</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/your_user/auto-get-mails/uit-bot</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/your_user/auto-get-mails</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/Users/your_user/auto-get-mails/bot.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/your_user/auto-get-mails/bot.log</string>
+</dict>
+</plist>
+```
+
+```bash
+# Nạp và chạy
+launchctl load ~/Library/LaunchAgents/com.uit-bot.plist
+
+# Dừng và gỡ bỏ
+launchctl unload ~/Library/LaunchAgents/com.uit-bot.plist
+
+# Xem trạng thái
+launchctl list | grep uit-bot
 ```
 
 ## Cấu hình (Biến môi trường)
