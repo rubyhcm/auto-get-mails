@@ -1,56 +1,55 @@
 # UIT Announcement Bot
 
-Bot theo dõi trang [Thông báo chung](https://sdh.uit.edu.vn/thong-bao-chung) của Phòng ĐTSĐH & KHCN - Trường ĐH Công nghệ Thông tin (UIT) và gửi thông báo mới vào Telegram.
+This bot monitors the [Announcements](https://sdh.uit.edu.vn/thong-bao-chung) page of the Academic Affairs & Science Office at the University of Information Technology (UIT) and posts new announcements to Telegram.
 
-## Cách hoạt động
+## How it works
 
-- Cứ mỗi **5 phút** (có thể cấu hình `POLL_INTERVAL`), bot thực hiện 2 việc:
-  1. **Fetch thông báo** từ `https://sdh.uit.edu.vn/thong-bao-chung`
-  2. **Đọc email chưa đọc** từ Gmail (Inbox + Spam) — nếu đã cấu hình
-- So sánh với danh sách đã gửi trước đó, chỉ gửi **thông báo mới**
-- Email được đánh dấu đã đọc sau khi gửi để tránh trùng
+- Every **5 minutes** by default (configurable via `POLL_INTERVAL`), the bot performs two tasks:
+  1. **Fetches announcements** from `https://sdh.uit.edu.vn/thong-bao-chung`
+  2. **Reads unread emails** from Gmail (Inbox + Spam) — if configured
+- It compares fetched items with a stored list of already-sent items and only posts **new announcements**.
+- Emails are marked as read after being posted to avoid duplicates.
 
-## Yêu cầu
+## Requirements
 
-- **Go** 1.21+ — [Tải Go](https://go.dev/dl/)
-- Một **Telegram Bot Token** (tạo miễn phí)
-- Một **Chat ID** (group hoặc cá nhân)
+- **Go** 1.21+ — see [Go downloads](https://go.dev/dl/)
+- A **Telegram Bot Token** (free via BotFather)
+- A **Chat ID** (group or personal chat)
 
-## Hướng dẫn từng bước
+## Step-by-step guide
 
-### Bước 1: Tạo Telegram Bot
+### Step 1: Create a Telegram Bot
 
-1. Mở Telegram, tìm [@BotFather](https://t.me/BotFather)
-2. Gõ `/newbot` và làm theo hướng dẫn
-3. Đặt tên bot (VD: `UIT Notify Bot`)
-4. Đặt username bot (VD: `uit_notify_bot` — phải kết thúc bằng `bot`)
-5. Sau khi tạo, BotFather sẽ gửi cho bạn **token** — giữ kỹ, có dạng:
+1. Open Telegram and search for [@BotFather](https://t.me/BotFather).
+2. Send `/newbot` and follow the prompts.
+3. Give your bot a name (e.g. `UIT Notify Bot`).
+4. Choose a username that ends with `bot` (e.g. `uit_notify_bot`).
+5. BotFather will provide a **token** after creation — keep it safe. Example:
    ```
    8676555434:AAHYMxTY5_dQipO75wg4QzEjiaJj2weFGcI
    ```
 
-### Bước 2: Lấy Chat ID
+### Step 2: Obtain the Chat ID
 
-**Cách 1: Dùng bot @userinfobot** (cho chat cá nhân)
+**Option 1: Use @userinfobot** (for a personal chat)
 
-1. Tìm [@userinfobot](https://t.me/userinfobot)
-2. Gõ `/start` — nó gửi lại ID của bạn
+1. Search for [@userinfobot](https://t.me/userinfobot).
+2. Send `/start` — it will reply with your chat ID.
 
-**Cách 2: Tạo group và lấy ID** (khuyên dùng)
+**Option 2: Create a group and get its ID** (recommended)
 
-1. Tạo **group mới** trên Telegram
-2. Thêm bot bạn vừa tạo vào group với quyền Admin
-3. Gửi 1 tin nhắn bất kỳ trong group (VD: "test")
-4. Chạy lệnh sau để lấy ID group (thay `BOT_TOKEN` bằng token của bạn):
+1. Create a new group in Telegram.
+2. Add your bot to the group and give it Admin rights.
+3. Send any message in the group (e.g. "test").
+4. Run the following to fetch updates (replace `BOT_TOKEN`):
    ```bash
    curl -s "https://api.telegram.org/botBOT_TOKEN/getUpdates" | python3 -m json.tool
    ```
-5. Tìm dòng `"chat": {"id": -100xxxxxxxxx, "title": "...", "type": "supergroup"}`
-   - ID group là số có dấu `-` ở trước, VD: `-1003986448291`
+5. Look for a line like `"chat": {"id": -100xxxxxxxxx, "title": "...", "type": "supergroup"}` — the group ID is the number (often negative), e.g. `-1003986448291`.
 
-> **Lưu ý:** Nếu kết quả trả về `result: []` (rỗng), hãy gửi thêm 1 tin nhắn trong group rồi chạy lại.
+> Note: If the `result` array is empty, send another message in the group and try again.
 
-### Bước 3: Cài đặt Go
+### Step 3: Install Go
 
 **macOS (Homebrew):**
 
@@ -64,112 +63,108 @@ brew install go
 sudo apt install golang-go
 ```
 
-**Windows:** Tải installer từ [go.dev/dl](https://go.dev/dl/)
+**Windows:** Download the installer from [go.dev/dl](https://go.dev/dl/).
 
-Kiểm tra:
+Verify:
 
 ```bash
 go version
-# go version go1.21.x ...
+# e.g. go version go1.21.x
 ```
 
-### Bước 4: Tải source và build
+### Step 4: Get the source and build
 
 ```bash
-# Clone hoặc cd vào thư mục project
+# Change into the project directory
 cd auto-get-mails
 
-# Tải dependencies
+# Download dependencies
 go mod tidy
 
-# Build binary
+# Build the binary
 go build -o uit-bot ./cmd/bot/
 ```
 
-Sau bước này sẽ có file `uit-bot` trong thư mục hiện tại.
+This produces an executable named `uit-bot` in the current directory.
 
-### Bước 5: Chạy thử
+### Step 5: Run the bot
 
 ```bash
-# Chạy trực tiếp (dùng source)
+# Run from source
 TELEGRAM_BOT_TOKEN=xxxx:yyyy \
 TELEGRAM_CHAT_ID=-1003986448291 \
 go run ./cmd/bot/
 
-# Hoặc chạy binary đã build
+# Or run the built binary
 TELEGRAM_BOT_TOKEN=xxxx:yyyy \
 TELEGRAM_CHAT_ID=-1003986448291 \
 ./uit-bot
 ```
 
-Lần chạy đầu tiên, bot sẽ gửi **tất cả thông báo hiện tại** vào Telegram. Các lần sau chỉ gửi thông báo mới.
+On the first run the bot will post **all current announcements** to Telegram; subsequent runs only post new announcements.
 
-### Bước 6: (Tùy chọn) Theo dõi Gmail
+### Step 6: (Optional) Monitor Gmail
 
-Bot có thể đọc email chưa đọc từ **Inbox** và **Spam** của Gmail, gửi kèm tiêu đề + người gửi + nội dung vào Telegram.
+The bot can read unread emails from Gmail (Inbox and Spam) and post them to Telegram with subject, sender, and content.
 
-**Cách hoạt động:**
+How it works:
 
-- Mỗi chu kỳ (mặc định 5 phút), bot kết nối Gmail qua IMAP
-- Tìm tất cả email **chưa đọc** trong Inbox và Spam
-- Gửi vào Telegram group (email từ Spam có prefix `💰 [SPAM]`) kèm theo **link để mở trực tiếp email đó trong ứng dụng/trình duyệt Gmail**.
-- Sau khi gửi, email được **đánh dấu đã đọc** để không gửi lại
+- In each cycle (default 5 minutes) the bot connects to Gmail via IMAP.
+- It finds unread emails in Inbox and Spam.
+- It posts them to the Telegram group (spam emails are prefixed with `💰 [SPAM]`) and includes a link to view the email in Gmail.
+- After posting, an email is marked as read to prevent reposting.
 
-**Yêu cầu:** Tài khoản Gmail phải bật **xác thực 2 bước (2FA)**.
+Requirement: the Gmail account must have two-factor authentication (2FA) enabled.
 
-**Cách tạo App Password:**
+Creating an App Password:
 
-1. Vào https://myaccount.google.com/security → bật **Xác thực 2 bước** (nếu chưa)
-2. Vào https://myaccount.google.com/apppasswords
-3. Chọn **Mail** → **Other (Tự đặt tên)**, nhập `UIT Bot`
-4. Google tạo mật khẩu **16 ký tự** (VD: `abcd efgh ijkl mnop`) — copy lại
-5. Thêm vào `.env`:
+1. Go to https://myaccount.google.com/security and enable **2-Step Verification** if not enabled.
+2. Open https://myaccount.google.com/apppasswords
+3. Select **Mail** and **Other (Custom name)**, enter `UIT Bot`.
+4. Google will generate a 16-character password (e.g. `abcd efgh ijkl mnop`) — copy it.
+5. Add to your `.env`:
    ```bash
    GMAIL_USER=email@gmail.com
    GMAIL_APP_PASSWORD=xxxx
    ```
 
-> **Lưu ý:** Sau khi gửi vào Telegram, email sẽ được **đánh dấu đã đọc** trên Gmail để tránh gửi lại ở chu kỳ sau.
+> Note: After posting, emails are marked as read in Gmail to avoid duplicate posts.
 
-### Bước 7: Chạy nền (daemon)
+### Step 7: Run as a background service (daemon)
 
-#### nohup (đơn giản — Linux/macOS)
+#### nohup (simple — Linux/macOS)
 
 ```bash
-# Dùng nohup (đơn giản)
+# Start in background
 nohup ./uit-bot > bot.log 2>&1 &
 
-# Kiểm tra log
+# View logs
 tail -f bot.log
 
-# Dừng bot
+# Stop
 pkill uit-bot
 ```
 
-> **Lưu ý:** nếu `nohup ... &` vẫn bị tắt khi đóng terminal, thêm `disown` (hoá/dừng việc terminal theo dõi tiến trình):
+> If `nohup ... &` stops when you close the terminal, add `disown`:
 > ```bash
 > nohup ./uit-bot > bot.log 2>&1 & disown
 > ```
 
-#### tmux (khuyên dùng — chạy nền bền bỉ trên macOS, terminal tắt vẫn chạy)
+#### tmux (recommended — keeps process running after terminal closes)
 
 ```bash
 brew install tmux
 tmux new -s bot
 ./uit-bot
-# Rời khỏi session mà bot vẫn chạy: Ctrl+B rồi nhấn D
-# Quay lại session: tmux attach -t bot
-# Dừng bot (trong session): Ctrl+C
-# Xem danh sách session: tmux ls
+# Detach while leaving the bot running: Ctrl+B then D
+# Reattach: tmux attach -t bot
+# Stop inside session: Ctrl+C
+# List sessions: tmux ls
 ```
 
-#### systemd (Linux — chạy tự động khi reboot):
+#### systemd (Linux — auto-start on reboot)
 
-> **Hệ điều hành của bạn là Linux hay macOS?** (`launchd` là bản tương đương cho macOS, tự chạy lại khi reboot — xem bên dưới.)
-
-Tạo file `/etc/systemd/system/uit-bot.service`:
-
-Tạo file `/etc/systemd/system/uit-bot.service`:
+Create `/etc/systemd/system/uit-bot.service`:
 
 ```ini
 [Unit]
@@ -199,9 +194,9 @@ sudo systemctl start uit-bot
 sudo systemctl status uit-bot
 ```
 
-#### launchd (macOS — tương đương systemd, tự chạy khi reboot)
+#### launchd (macOS — equivalent to systemd)
 
-Tạo file `~/Library/LaunchAgents/com.uit-bot.plist`:
+Create `~/Library/LaunchAgents/com.uit-bot.plist`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -229,69 +224,69 @@ Tạo file `~/Library/LaunchAgents/com.uit-bot.plist`:
 ```
 
 ```bash
-# Nạp và chạy
+# Load and run
 launchctl load ~/Library/LaunchAgents/com.uit-bot.plist
 
-# Dừng và gỡ bỏ
+# Unload
 launchctl unload ~/Library/LaunchAgents/com.uit-bot.plist
 
-# Xem trạng thái
+# Check status
 launchctl list | grep uit-bot
 ```
 
-## Cấu hình (Biến môi trường)
+## Configuration (Environment variables)
 
-| Biến                 | Bắt buộc | Mặc định         | Mô tả                                                    |
-| -------------------- | -------- | ---------------- | -------------------------------------------------------- |
-| `TELEGRAM_BOT_TOKEN` | ✅       | —                | Token bot từ BotFather                                   |
-| `TELEGRAM_CHAT_ID`   | ✅       | —                | ID group/cá nhân để gửi tin                              |
-| `POLL_INTERVAL`      | ❌       | `5m`             | Thời gian giữa các lần kiểm tra (VD: `10m`, `30s`, `1h`) |
-| `STORE_PATH`         | ❌       | `data/seen.json` | Nơi lưu danh sách ID đã gửi                              |
-| `GMAIL_USER`         | ❌       | —                | Địa chỉ Gmail (để bật tính năng đọc email)               |
-| `GMAIL_APP_PASSWORD` | ❌       | —                | Mật khẩu ứng dụng Gmail (App Password)                   |
+| Variable              | Required | Default          | Description                                              |
+| --------------------- | -------- | ---------------- | -------------------------------------------------------- |
+| `TELEGRAM_BOT_TOKEN`  | ✅       | —                | Bot token from BotFather                                 |
+| `TELEGRAM_CHAT_ID`    | ✅       | —                | Target group or chat ID                                  |
+| `POLL_INTERVAL`       | ❌       | `5m`             | Interval between checks (e.g. `10m`, `30s`, `1h`)        |
+| `STORE_PATH`          | ❌       | `data/seen.json` | Path to store IDs of already-sent items                 |
+| `GMAIL_USER`          | ❌       | —                | Gmail address (to enable email reading)                  |
+| `GMAIL_APP_PASSWORD`  | ❌       | —                | Gmail App Password for IMAP                              |
 
-Hoặc dùng file `.env`:
+Or use a `.env` file:
 
 ```bash
 cp .env.example .env
-# Sửa .env với token và chat ID của bạn
+# Edit .env with your token and chat ID
 source .env && ./uit-bot
 ```
 
-## Cấu trúc project
+## Project structure
 
 ```
 auto-get-mails/
-├── cmd/bot/main.go           # Entry point, vòng lặp chính
+├── cmd/bot/main.go           # Entry point, main loop
 ├── internal/
 │   ├── scraper/scraper.go    # Fetch & parse HTML
-│   ├── email/reader.go       # Đọc email Gmail qua IMAP
-│   ├── notifier/telegram.go  # Gửi Telegram message
-│   └── store/store.go        # Quản lý trạng thái đã gửi
+│   ├── email/reader.go       # Read Gmail via IMAP
+│   ├── notifier/telegram.go  # Send Telegram messages
+│   └── store/store.go        # Manage sent-state storage
 ├── data/
-│   └── seen.json             # (Tự tạo) ID các thông báo đã gửi
-├── .env.example              # File cấu hình mẫu
+│   └── seen.json             # (auto-created) IDs of announcements already sent
+├── .env.example              # Example environment file
 ├── go.mod / go.sum
-├── uit-bot                   # Binary đã build
+├── uit-bot                   # Built binary
 └── README.md
 ```
 
-## Xử lý sự cố
+## Troubleshooting
 
-**Bot không gửi tin nhắn:**
+**Bot does not send messages:**
 
-- Kiểm tra token đúng chưa — thử: `curl -s "https://api.telegram.org/botTOKEN/getMe"`
-- Kiểm tra bot đã được thêm vào group chưa
-- Kiểm tra chat ID đúng chưa (nhất là dấu `-` ở trước ID group)
+- Verify the token is correct: `curl -s "https://api.telegram.org/botTOKEN/getMe"`
+- Ensure the bot has been added to the group.
+- Confirm the chat ID is correct (pay attention to a leading `-` for groups).
 
-**Không fetch được trang:**
+**Cannot fetch the announcements page:**
 
-- Kiểm tra kết nối internet: `curl -s https://sdh.uit.edu.vn/thong-bao-chung | head -5`
-- Trang có thể thay đổi cấu trúc HTML — cần cập nhật `internal/scraper/scraper.go`
+- Check internet access: `curl -s https://sdh.uit.edu.vn/thong-bao-chung | head -5`
+- The page HTML structure may have changed — update `internal/scraper/scraper.go` accordingly.
 
-**Email không gửi được:**
+**Emails are not posted:**
 
-- Kiểm tra `GMAIL_USER` và `GMAIL_APP_PASSWORD` trong `.env`
-- App Password có chứa khoảng trắng thì giữ nguyên (VD: `abcd efgh ijkl mnop`)
-- Đảm bảo tài khoản đã bật 2FA tại https://myaccount.google.com/security
-- Nếu Gmail báo "login failed", hãy vào https://myaccount.google.com/apppasswords tạo lại mật khẩu mới
+- Verify `GMAIL_USER` and `GMAIL_APP_PASSWORD` in `.env`.
+- If the App Password contains spaces, keep them (e.g. `abcd efgh ijkl mnop`).
+- Ensure 2FA is enabled at https://myaccount.google.com/security.
+- If Gmail reports "login failed", regenerate an App Password at https://myaccount.google.com/apppasswords.
